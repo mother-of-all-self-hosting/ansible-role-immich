@@ -845,7 +845,7 @@ immich_machine_learning_container_tmpfs_tmp_size: "{{ (ansible_facts['memtotal_m
 immich_machine_learning_container_network: "{{ immich_server_container_network }}"
 
 # Control if the container network is deleted on uninstalling.
-immich_machine_learning_container_network_deletion_enabled: true
+immich_machine_learning_container_network_deletion_enabled: false  # Set to `false` by default to avoid removing the network shared with the server
 
 # A list of additional container networks that the machine-learning container would be connected to.
 # The role does not create these networks, so make sure they already exist.
