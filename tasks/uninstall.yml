@@ -38,7 +38,7 @@
               community.docker.docker_network:
                 name: "{{ immich_server_container_network }}"
                 state: absent
-              register: immich_network_deletion_result
+              register: immich_server_network_creation_result_ansible_module
 
             - name: Ensure Immich container network does not exist via ansible.builtin.command
               when: devture_systemd_docker_base_container_network_creation_method == 'command'
@@ -46,8 +46,9 @@
                 cmd: >-
                   {{ devture_systemd_docker_base_host_command_docker }} network rm
                   {{ immich_server_container_network }}
-              register: immich_network_deletion_result
-              changed_when: immich_machine_learning_container_network in immich_network_deletion_result.stdout
+              register: immich_server_network_creation_result_command
+              changed_when: immich_container_network in immich_server_network_creation_result_command.stdout
+              failed_when: immich_server_network_creation_result_command.rc != 0 and 'not found' not in immich_server_network_creation_result_command.stderr
 
         - name: Ensure Immich server base directory does not exist
           ansible.builtin.file:
@@ -85,7 +86,7 @@
               community.docker.docker_network:
                 name: "{{ immich_machine_learning_container_network }}"
                 state: absent
-              register: immich_network_deletion_result
+              register: immich_machine_learning_network_creation_result_ansible_module
 
             - name: Ensure Immich container network does not exist via ansible.builtin.command
               when: devture_systemd_docker_base_container_network_creation_method == 'command'
@@ -93,8 +94,9 @@
                 cmd: >-
                   {{ devture_systemd_docker_base_host_command_docker }} network rm
                   {{ immich_machine_learning_container_network }}
-              register: immich_network_deletion_result
-              changed_when: immich_machine_learning_container_network in immich_network_deletion_result.stdout
+              register: immich_machine_learning_network_creation_result_command
+              changed_when: immich_machine_learning_network_creation_result_command in immich_machine_learning_network_creation_result_command.stdout
+              failed_when: immich_machine_learning_network_creation_result_command.rc != 0 and 'not found' not in immich_machine_learning_network_creation_result_command.stderr
 
         - name: Ensure Immich machine-learning base directory does not exist
           ansible.builtin.file:
