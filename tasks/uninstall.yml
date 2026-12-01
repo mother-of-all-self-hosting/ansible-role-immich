@@ -7,6 +7,11 @@
 
 ---
 
+- name: Initialize Immich uninstallation facts
+  ansible.builtin.set_fact:
+    immich_server_uninstalled: false
+    immich_machine_learning_uninstalled: false
+
 - name: Uninstall Immich server if Immich server disabled or Immich disabled as a whole
   when: not immich_server_enabled | bool or not immich_enabled | bool
   block:
@@ -30,25 +35,9 @@
             path: "{{ devture_systemd_docker_base_systemd_path }}/{{ immich_server_identifier }}.service"
             state: absent
 
-        - name: Ensure Immich server container network does not exist
-          when: immich_server_container_network_deletion_enabled and immich_server_container_network != 'host'
-          block:
-            - name: Ensure Immich container network does not exist via community.docker.docker_network
-              when: devture_systemd_docker_base_container_network_creation_method == 'ansible-module'
-              community.docker.docker_network:
-                name: "{{ immich_server_container_network }}"
-                state: absent
-              register: immich_server_network_creation_result_ansible_module
-
-            - name: Ensure Immich container network does not exist via ansible.builtin.command
-              when: devture_systemd_docker_base_container_network_creation_method == 'command'
-              ansible.builtin.command:
-                cmd: >-
-                  {{ devture_systemd_docker_base_host_command_docker }} network rm
-                  {{ immich_server_container_network }}
-              register: immich_server_network_creation_result_command
-              changed_when: immich_container_network in immich_server_network_creation_result_command.stdout
-              failed_when: immich_server_network_creation_result_command.rc != 0 and 'not found' not in immich_server_network_creation_result_command.stderr
+        - name: Mark Immich server as uninstalled
+          ansible.builtin.set_fact:
+            immich_server_uninstalled: true
 
         - name: Ensure Immich server base directory does not exist
           ansible.builtin.file:
@@ -78,30 +67,56 @@
             path: "{{ devture_systemd_docker_base_systemd_path }}/{{ immich_machine_learning_identifier }}.service"
             state: absent
 
-        - name: Ensure Immich machine-learning container network does not exist
-          when: immich_machine_learning_container_network_deletion_enabled and immich_machine_learning_container_network != 'host'
-          block:
-            - name: Ensure Immich container network does not exist via community.docker.docker_network
-              when: devture_systemd_docker_base_container_network_creation_method == 'ansible-module'
-              community.docker.docker_network:
-                name: "{{ immich_machine_learning_container_network }}"
-                state: absent
-              register: immich_machine_learning_network_creation_result_ansible_module
-
-            - name: Ensure Immich container network does not exist via ansible.builtin.command
-              when: devture_systemd_docker_base_container_network_creation_method == 'command'
-              ansible.builtin.command:
-                cmd: >-
-                  {{ devture_systemd_docker_base_host_command_docker }} network rm
-                  {{ immich_machine_learning_container_network }}
-              register: immich_machine_learning_network_creation_result_command
-              changed_when: immich_machine_learning_network_creation_result_command in immich_machine_learning_network_creation_result_command.stdout
-              failed_when: immich_machine_learning_network_creation_result_command.rc != 0 and 'not found' not in immich_machine_learning_network_creation_result_command.stderr
+        - name: Mark Immich machine-learning as uninstalled
+          ansible.builtin.set_fact:
+            immich_machine_learning_uninstalled: true
 
         - name: Ensure Immich machine-learning base directory does not exist
           ansible.builtin.file:
             path: "{{ immich_machine_learning_base_path }}"
             state: absent
+
+# Networks are removed only after the components being uninstalled are gone, so that one component's cleanup
+# does not pull a shared network from under another. Networks still used by an enabled component are kept.
+# `docker network rm` is used regardless of the network method, because unlike `community.docker.docker_network`,
+# it does not forcibly disconnect containers (such as other services) that are still attached to the network.
+- name: Determine Immich container networks to delete
+  ansible.builtin.set_fact:
+    immich_container_networks_to_delete: |-
+      {{
+        (
+          ([immich_server_container_network] if immich_server_uninstalled | bool and immich_server_container_network_deletion_enabled | bool else [])
+          +
+          ([immich_machine_learning_container_network] if immich_machine_learning_uninstalled | bool and immich_machine_learning_container_network_deletion_enabled | bool else [])
+        )
+        | unique(case_sensitive=true)
+        | reject('in', ['host', 'bridge', 'none'])
+        | reject('in', immich_container_networks_in_use)
+        | list
+      }}
+  vars:
+    immich_container_networks_in_use: |-
+      {{
+        (
+          ([immich_server_container_network] + immich_server_container_additional_networks if immich_enabled | bool and immich_server_enabled | bool else [])
+          +
+          ([immich_machine_learning_container_network] + immich_machine_learning_container_additional_networks if immich_enabled | bool and immich_machine_learning_enabled | bool else [])
+        )
+      }}
+
+# Docker refuses to remove a network with active endpoints, which keeps networks still in use.
+- name: Ensure Immich container networks do not exist
+  ansible.builtin.command:
+    cmd: >-
+      {{ devture_systemd_docker_base_host_command_docker }} network rm
+      {{ item }}
+  register: immich_container_network_deletion_result
+  changed_when: immich_container_network_deletion_result.rc == 0
+  failed_when: >-
+    immich_container_network_deletion_result.rc != 0
+    and 'not found' not in immich_container_network_deletion_result.stderr
+    and 'active endpoints' not in immich_container_network_deletion_result.stderr
+  loop: "{{ immich_container_networks_to_delete }}"
 
 - name: Ensure Immich base directory does not exist
   when: not immich_enabled | bool

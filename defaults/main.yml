@@ -119,6 +119,7 @@ immich_server_container_image_registry_prefix_upstream_default: ghcr.io/
 immich_server_container_network: "{{ immich_identifier }}"
 
 # Control if the container network is deleted on uninstalling.
+# Networks still used by an enabled component are kept.
 immich_server_container_network_deletion_enabled: true
 
 # Specify how the container publishes its HTTP port (as defined by `immich_server_container_http_port`).
@@ -845,7 +846,10 @@ immich_machine_learning_container_tmpfs_tmp_size: "{{ (ansible_facts['memtotal_m
 immich_machine_learning_container_network: "{{ immich_server_container_network }}"
 
 # Control if the container network is deleted on uninstalling.
-immich_machine_learning_container_network_deletion_enabled: false  # Set to `false` by default to avoid removing the network shared with the server
+# Networks still used by an enabled component are kept.
+# When sharing the server's network, this follows the server's setting by default.
+# A separate network is kept by default, since it may be managed outside of this role.
+immich_machine_learning_container_network_deletion_enabled: "{{ immich_server_container_network_deletion_enabled if immich_machine_learning_container_network == immich_server_container_network else false }}"
 
 # A list of additional container networks that the machine-learning container would be connected to.
 # The role does not create these networks, so make sure they already exist.
