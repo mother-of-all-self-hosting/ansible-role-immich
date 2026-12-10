@@ -643,7 +643,7 @@ immich_server_container_cleanup_command: |
   exit 1
 
 # Controls the TZ environment variable for the server component
-immich_server_environment_variable_tz: Etc/UTC
+immich_server_environment_variable_tz: UTC
 
 # Controls the IMMICH_PORT environment variable for the server component
 immich_server_environment_variable_immich_port: "{{ immich_server_container_http_port }}"
