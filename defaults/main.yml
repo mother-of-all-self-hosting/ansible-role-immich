@@ -74,7 +74,9 @@ immich_smtp_host: ""
 # These values are automatically computed during installation based on whether
 # the service's configuration files, its systemd service file or its container
 # image changed, or whether a network the service is attached to was created or
-# recreated. The default of `false` means "no restart needed" — appropriate
+# recreated,
+# or whether the running container was created from an older configuration or image.
+# The default of `false` means "no restart needed" — appropriate
 # when the role's installation tasks haven't run (e.g., due to --tags skipping them).
 immich_server_restart_necessary: false
 immich_machine_learning_restart_necessary: false

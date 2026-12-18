@@ -142,6 +142,9 @@
       component: machine_learning
   register: immich_systemd_services_result
 
+- name: Determine whether Immich container is stale
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/util/determine_container_staleness.yml"
+
 - name: Determine whether the Immich services need a restart
   ansible.builtin.set_fact:
     immich_server_restart_necessary: "{{ 'server' in immich_changed_components }}"
@@ -154,6 +157,7 @@
           + immich_container_image_pull_result_ansible_module.results | default([])
           + immich_container_image_pull_result_command.results | default([])
           + immich_systemd_services_result.results | default([])
+          + immich_container_stale | default([])
         )
         | selectattr('changed', 'defined') | selectattr('changed')
         | map(attribute='item.component') | list
