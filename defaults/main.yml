@@ -25,6 +25,8 @@ immich_base_path: "/{{ immich_identifier }}"
 # renovate: datasource=docker depName=ghcr.io/immich-app/immich-server versioning=semver
 immich_version: v3.4.3
 
+immich_architecture: amd64
+
 immich_uid: ""
 immich_gid: ""
 
