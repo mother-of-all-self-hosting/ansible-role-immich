@@ -26,7 +26,7 @@ ExecStartPre={{ devture_systemd_docker_base_host_command_sh }} -c '{{ immich_ser
 
 {#
     The machine-learning container is linked as `immich-machine-learning`,
-    because that's the default configuration (which is only changeable from the UI).
+    because that's the default configuration (which is changeable from the UI or via `IMMICH_CONFIG_MACHINE_LEARNING_URLS`).
     Ref: https://immich.app/docs/administration/system-settings#url
 #}
 ExecStartPre={{ devture_systemd_docker_base_host_command_docker }} create \
