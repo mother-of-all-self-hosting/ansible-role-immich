@@ -142,8 +142,32 @@
       component: machine_learning
   register: immich_systemd_services_result
 
-- name: Determine whether Immich container is stale
+- name: Reset the list of Immich components with a stale container
+  ansible.builtin.set_fact:
+    immich_stale_components: []
+
+- name: Determine whether Immich containers are stale
+  when: immich_container_staleness_item.when | bool
   ansible.builtin.include_tasks: "{{ role_path }}/tasks/util/determine_container_staleness.yml"
+  with_items:
+    - component: server
+      when: "{{ immich_server_enabled }}"
+      identifier: "{{ immich_server_identifier }}"
+      image: "{{ immich_server_container_image }}"
+      files:
+        - "{{ immich_server_base_path }}/env"
+        - "{{ immich_server_base_path }}/labels"
+        - "{{ devture_systemd_docker_base_systemd_path }}/{{ immich_server_identifier }}.service"
+    - component: machine_learning
+      when: "{{ immich_machine_learning_enabled }}"
+      identifier: "{{ immich_machine_learning_identifier }}"
+      image: "{{ immich_machine_learning_container_image }}"
+      files:
+        - "{{ immich_machine_learning_base_path }}/env"
+        - "{{ devture_systemd_docker_base_systemd_path }}/{{ immich_machine_learning_identifier }}.service"
+  loop_control:
+    loop_var: immich_container_staleness_item
+    label: "{{ immich_container_staleness_item.component }}"
 
 - name: Determine whether the Immich services need a restart
   ansible.builtin.set_fact:
@@ -157,10 +181,10 @@
           + immich_container_image_pull_result_ansible_module.results | default([])
           + immich_container_image_pull_result_command.results | default([])
           + immich_systemd_services_result.results | default([])
-          + immich_container_stale.results | default([])
         )
         | selectattr('changed', 'defined') | selectattr('changed')
         | map(attribute='item.component') | list
+        + immich_stale_components
         + (['server'] if immich_changed_networks | intersect([immich_server_container_network] + immich_server_container_additional_networks) | length > 0 else [])
         + (['machine_learning'] if immich_changed_networks | intersect([immich_machine_learning_container_network] + immich_machine_learning_container_additional_networks) | length > 0 else [])
       }}

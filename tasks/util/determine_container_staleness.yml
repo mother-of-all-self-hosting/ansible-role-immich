@@ -3,18 +3,24 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 ---
-# Determines whether the currently running Immich container is stale,
+# Determines whether the currently running container of an Immich component is stale,
 # i.e. it was created from an older version of its configuration (env file, labels, systemd unit) or from an older image.
 #
 # A container's configuration is frozen at creation time, so changes to these files only take effect after a restart.
 # If a previous run changed them but did not manage to restart the service (e.g. because it failed midway),
 # subsequent runs would not see any changes and would never restart the service on their own.
 #
-# Sets `immich_container_stale` (bool).
+# Expects `immich_container_staleness_item`, with these keys:
+# - `component`: the name of the component (`server` or `machine_learning`)
+# - `identifier`: the name of the container
+# - `image`: the same image that the systemd service creates the container from
+# - `files`: paths to the files that affect the container
+#
+# Appends the component's name to `immich_stale_components` (list), if its container is stale.
 
 - name: Inspect Immich container
   ansible.builtin.command:
-    cmd: "{{ devture_systemd_docker_base_host_command_docker }} inspect --type=container {{ immich_identifier }}"
+    cmd: "{{ devture_systemd_docker_base_host_command_docker }} inspect --type=container {{ immich_container_staleness_item.identifier }}"
   register: immich_container_staleness_container_inspect_result
   changed_when: false
   failed_when: false
@@ -41,11 +47,8 @@
   when: immich_container_staleness_container_running | bool
   block:
     - name: Inspect Immich container image
-      vars:
-        # The same image that the systemd service creates the container from.
-        image: "{{ immich_server_container_image }}"
       ansible.builtin.command:
-        cmd: "{{ devture_systemd_docker_base_host_command_docker }} image inspect --format={{ '{{' }}.Id{{ '}}' }} {{ image }}"
+        cmd: "{{ devture_systemd_docker_base_host_command_docker }} image inspect --format={{ '{{' }}.Id{{ '}}' }} {{ immich_container_staleness_item.image }}"
       register: immich_container_staleness_image_inspect_result
       changed_when: false
       failed_when: false
@@ -56,30 +59,26 @@
         path: "{{ item }}"
         get_checksum: false
       register: immich_container_staleness_file_stat_results
-      loop:
-        - "{{ immich_server_base_path }}/env"
-        - "{{ immich_server_base_path }}/labels"
-        - "{{ devture_systemd_docker_base_systemd_path }}/{{ immich_server_identifier }}.service"
+      loop: "{{ immich_container_staleness_item.files }}"
 
-- name: Determine whether Immich container is stale
+- name: Record the Immich component, if its container is stale
+  when: >-
+    immich_container_staleness_container_running | bool
+    and (
+      (
+        immich_container_staleness_image_inspect_result.rc == 0
+        and immich_container_staleness_image_inspect_result.stdout | trim != immich_container_staleness_container_image_id
+      )
+      or
+      (
+        immich_container_staleness_file_stat_results.results
+        | selectattr('stat.exists')
+        | map(attribute='stat.mtime')
+        | map('float')
+        | select('gt', immich_container_staleness_container_created_timestamp | float)
+        | list
+        | length > 0
+      )
+    )
   ansible.builtin.set_fact:
-    immich_container_stale: >-
-      {{
-        immich_container_staleness_container_running | bool
-        and (
-          (
-            immich_container_staleness_image_inspect_result.rc == 0
-            and immich_container_staleness_image_inspect_result.stdout | trim != immich_container_staleness_container_image_id
-          )
-          or
-          (
-            immich_container_staleness_file_stat_results.results
-            | selectattr('stat.exists')
-            | map(attribute='stat.mtime')
-            | map('float')
-            | select('gt', immich_container_staleness_container_created_timestamp | float)
-            | list
-            | length > 0
-          )
-        )
-      }}
+    immich_stale_components: "{{ immich_stale_components + [immich_container_staleness_item.component] }}"
