@@ -1447,10 +1447,7 @@ immich_machine_learning_environment_variable_mplconfigdir: /tmp/matplotlib
 # Ref: https://docs.gunicorn.org/en/stable/settings.html
 immich_machine_learning_environment_variable_gunicorn_cmd_args: "{{ immich_machine_learning_environment_variable_gunicorn_cmd_args_default + immich_machine_learning_environment_variable_gunicorn_cmd_args_auto + immich_machine_learning_environment_variable_gunicorn_cmd_args_custom }}"
 
-# `--no-control-socket` (gunicorn >= v25.1.0, used by Immich >= v2.6.0) silences a harmless `Control server error` on startup:
-# the control socket (`/usr/src/gunicorn.ctl`) cannot be created on a read-only filesystem or by the non-root user this role uses.
-# Immich disables it upstream too (in releases newer than v2.7.5): https://github.com/immich-app/immich/pull/28239
-immich_machine_learning_environment_variable_gunicorn_cmd_args_default: ["--no-control-socket"]
+immich_machine_learning_environment_variable_gunicorn_cmd_args_default: []
 immich_machine_learning_environment_variable_gunicorn_cmd_args_auto: []
 immich_machine_learning_environment_variable_gunicorn_cmd_args_custom: []
 
