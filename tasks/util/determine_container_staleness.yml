@@ -57,8 +57,8 @@
         get_checksum: false
       register: immich_container_staleness_file_stat_results
       loop:
-        - "{{ immich_base_path }}/env"
-        - "{{ immich_base_path }}/labels"
+        - "{{ immich_server_base_path }}/env"
+        - "{{ immich_server_base_path }}/labels"
         - "{{ devture_systemd_docker_base_systemd_path }}/{{ immich_server_identifier }}.service"
 
 - name: Determine whether Immich container is stale
