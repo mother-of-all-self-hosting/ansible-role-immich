@@ -1355,12 +1355,12 @@ immich_machine_learning_environment_variable_machine_learning_cache_folder: /cac
 immich_machine_learning_environment_variable_machine_learning_request_threads: ""
 
 # Controls the MACHINE_LEARNING_MODEL_INTER_OP_THREADS environment variable for the machine-learning component
-# Number of parallel model operations
-immich_machine_learning_environment_variable_machine_learning_model_inter_op_threads: 1
+# Number of parallel model operations (0 lets Immich choose)
+immich_machine_learning_environment_variable_machine_learning_model_inter_op_threads: 0
 
 # Controls the MACHINE_LEARNING_MODEL_INTRA_OP_THREADS environment variable for the machine-learning component
-# Number of threads for each model operation
-immich_machine_learning_environment_variable_machine_learning_model_intra_op_threads: 2
+# Number of threads for each model operation (0 lets Immich choose)
+immich_machine_learning_environment_variable_machine_learning_model_intra_op_threads: 0
 
 # Controls the MACHINE_LEARNING_WORKERS environment variable for the machine-learning component
 # Number of worker processes to spawn
