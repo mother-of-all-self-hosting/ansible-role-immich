@@ -157,7 +157,7 @@
           + immich_container_image_pull_result_ansible_module.results | default([])
           + immich_container_image_pull_result_command.results | default([])
           + immich_systemd_services_result.results | default([])
-          + immich_container_stale | default([])
+          + immich_container_stale.results | default([])
         )
         | selectattr('changed', 'defined') | selectattr('changed')
         | map(attribute='item.component') | list
