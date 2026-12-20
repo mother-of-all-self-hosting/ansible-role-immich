@@ -1425,8 +1425,9 @@ immich_machine_learning_environment_variable_machine_learning_max_batch_size__fa
 immich_machine_learning_environment_variable_machine_learning_max_batch_size__ocr: 6
 
 # Controls the MACHINE_LEARNING_RKNN_THREADS environment variable for the machine-learning component
-# How many threads of RKNN runtime should be spinned up while inferencing
-immich_machine_learning_environment_variable_machine_learning_rknn_threads: 1
+# Number of RKNN contexts per model, which share its weights
+# Default: number of NPU cores
+immich_machine_learning_environment_variable_machine_learning_rknn_threads: ""
 
 # Controls the MACHINE_LEARNING_MODEL_REVISION environment variable for the machine-learning component
 # Set to `main` to use the original models, instead of the newer, more optimized ones
