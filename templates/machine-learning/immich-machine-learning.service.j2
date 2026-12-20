@@ -68,6 +68,9 @@ ExecStartPre={{ devture_systemd_docker_base_host_command_docker }} create \
       {% for device_cgroup_rule in immich_machine_learning_container_device_cgroup_rules %}
       --device-cgroup-rule="{{ device_cgroup_rule }}" \
       {% endfor %}
+      {% for group in immich_machine_learning_container_group_add %}
+      --group-add={{ group }} \
+      {% endfor %}
       {% for gpu in immich_machine_learning_container_gpus %}
       --gpus={{ gpu }} \
       {% endfor %}
