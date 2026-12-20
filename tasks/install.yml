@@ -22,6 +22,8 @@
       when: "{{ immich_server_enabled }}"
     - path: "{{ immich_server_data_path }}"
       when: "{{ immich_server_enabled }}"
+    - path: "{{ immich_server_cache_path }}"
+      when: "{{ immich_server_enabled }}"
     - path: "{{ immich_machine_learning_base_path }}"
       when: "{{ immich_machine_learning_enabled }}"
     - path: "{{ immich_machine_learning_cache_path }}"

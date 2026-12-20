@@ -101,6 +101,10 @@ immich_server_identifier: "{{ immich_identifier }}-server"
 immich_server_base_path: "{{ immich_base_path }}/server"
 immich_server_data_path: "{{ immich_server_base_path }}/data"
 
+# Immich stores downloaded data that needs to persist here.
+# Upstream recommends keeping it on fast storage, such as an SSD.
+immich_server_cache_path: "{{ immich_server_base_path }}/cache"
+
 immich_server_version: "{{ immich_version }}"
 
 # The scheme used for serving Immich.
