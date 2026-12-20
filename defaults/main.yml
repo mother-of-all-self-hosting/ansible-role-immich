@@ -657,10 +657,11 @@ immich_server_environment_variable_immich_port: "{{ immich_server_container_http
 # Ref: https://github.com/immich-app/immich/blob/a122d4b969e4ed2b462f1325c2f84cb874a07936/server/src/enum.ts#L449-L453
 immich_server_environment_variable_immich_env: production
 
-# Controls the IMMICH_LOG_LEVEL environment variable for the server component
+# Controls the IMMICH_CONFIG_LOGGING_LEVEL environment variable for the server component
 # Known values: verbose, debug, log, warn, error, fatal
-# Ref: https://github.com/immich-app/immich/blob/a122d4b969e4ed2b462f1325c2f84cb874a07936/server/src/enum.ts#L414-L421
-immich_server_environment_variable_immich_log_level: log
+# Setting this prevents the log level from being changed from the UI.
+# Default: the log level configured from the UI (`log`, unless changed)
+immich_server_environment_variable_immich_config_logging_level: ""
 
 # Controls the IMMICH_ALLOW_SETUP environment variable for the server component.
 # Set to `false` to prevent the welcome/setup page from being shown on new installs,
