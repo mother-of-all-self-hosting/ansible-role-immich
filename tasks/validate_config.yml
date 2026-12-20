@@ -26,6 +26,8 @@
     - { "old": "immich_machine_learning_container_devices_default_openvino_wsl_dri_enabled", "new": "<removed> (upstream no longer passes /dev/dri to the OpenVINO WSL container)" }
     - { "old": "immich_machine_learning_container_devices_default_openvino_wsl_dri_path", "new": "<removed> (upstream no longer passes /dev/dri to the OpenVINO WSL container)" }
     - { "old": "immich_server_environment_variable_immich_log_level", "new": "immich_server_environment_variable_immich_config_logging_level" }
+    - { "old": "immich_machine_learning_environment_variable_machine_learning_ping_timeout", "new": "<removed> (Immich no longer supports it; see the availability checks in the Machine Learning settings, or set `IMMICH_CONFIG_MACHINE_LEARNING_AVAILABILITY_CHECKS_TIMEOUT` via `immich_server_environment_variables_additional_variables`)" }
+    - { "old": "immich_machine_learning_environment_variable_machine_learning_availability_backoff_time", "new": "<removed> (Immich no longer supports it; see the availability checks in the Machine Learning settings, or set `IMMICH_CONFIG_MACHINE_LEARNING_AVAILABILITY_CHECKS_INTERVAL` via `immich_server_environment_variables_additional_variables`)" }
 
 - name: Fail if required Immich settings not defined
   ansible.builtin.fail:
