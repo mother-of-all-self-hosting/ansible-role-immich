@@ -725,7 +725,9 @@ immich_server_http_header_content_type_options: nosniff
 
 # Specifies the value of the `Content-Security-Policy` header.
 # See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy
-immich_server_http_header_content_security_policy: frame-ancestors 'self'
+#
+# We intentionally don't set this, because Immich does it and we'd rather not override its (better) value.
+immich_server_http_header_content_security_policy: ""
 
 # Specifies the value of the `Permission-Policy` header.
 # See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permission-Policy
