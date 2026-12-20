@@ -43,11 +43,15 @@ pip3 install -r ./molecule/requirements.txt
 
 ## Scenarios
 
-Currently there is one testing scenario available.
+Currently there are two testing scenarios available.
 
 ### `default`
 
 Tests a standard Immich installation.
+
+### `default-stale-container`
+
+Tests that an Immich server container created from an older configuration (e.g. because a previous run changed it, but did not get to restart the service) is still considered to need a restart in subsequent runs.
 
 ## Running
 
@@ -55,6 +59,7 @@ By default it is configured to run the scenarios on Ubuntu 26.04.
 
 ```bash
 molecule test --scenario-name default
+molecule test --scenario-name default-stale-container
 ```
 
 You can utilize other distributions by setting one to the `MOLECULE_DISTRO` environment variable:
