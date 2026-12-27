@@ -41,6 +41,9 @@ ExecStartPre={{ devture_systemd_docker_base_host_command_docker }} create \
       --cap-add={{ cap }} \
       {% endfor %}
       {% endif %}
+      {% for security_opt in immich_machine_learning_container_security_opt %}
+      --security-opt={{ security_opt }} \
+      {% endfor %}
       {% if immich_machine_learning_container_read_only_enabled %}
       --read-only \
       {% endif %}
@@ -59,9 +62,6 @@ ExecStartPre={{ devture_systemd_docker_base_host_command_docker }} create \
       {% else %}
       --mount type=bind,src={{ immich_machine_learning_tmp_path }},dst=/tmp \
       {% endif %}
-      {% for security_opt in immich_machine_learning_container_security_opt %}
-      --security-opt={{ security_opt }} \
-      {% endfor %}
       {% for device in immich_machine_learning_container_devices %}
       --device={{ device.src }}:{{ device.dst }}{{ (':' + device.options) if device.options else '' }} \
       {% endfor %}
@@ -92,6 +92,7 @@ ExecStart={{ devture_systemd_docker_base_host_command_docker }} start --attach {
 
 ExecStop=-{{ devture_systemd_docker_base_host_command_sh }} -c '{{ devture_systemd_docker_base_host_command_docker }} stop -t {{ devture_systemd_docker_base_container_stop_grace_time_seconds }} {{ immich_machine_learning_identifier }} 2>/dev/null || true'
 ExecStop=-{{ devture_systemd_docker_base_host_command_sh }} -c '{{ devture_systemd_docker_base_host_command_docker }} rm {{ immich_machine_learning_identifier }} 2>/dev/null || true'
+
 Restart=always
 RestartSec=30
 SyslogIdentifier={{ immich_machine_learning_identifier }}

@@ -42,6 +42,9 @@ ExecStartPre={{ devture_systemd_docker_base_host_command_docker }} create \
       --cap-add={{ cap }} \
       {% endfor %}
       {% endif %}
+      {% for security_opt in immich_server_container_security_opt %}
+      --security-opt={{ security_opt }} \
+      {% endfor %}
       {% if immich_server_container_read_only_enabled %}
       --read-only \
       {% endif %}
@@ -59,9 +62,6 @@ ExecStartPre={{ devture_systemd_docker_base_host_command_docker }} create \
       --mount type=bind,src={{ immich_server_cache_path }},dst=/cache \
       {% for volume in immich_server_container_additional_volumes %}
       --mount type={{ volume.type | default('bind' if '/' in volume.src else 'volume') }},src={{ volume.src }},dst={{ volume.dst }}{{ (',' + volume.options) if volume.options | default('') else '' }} \
-      {% endfor %}
-      {% for security_opt in immich_server_container_security_opt %}
-      --security-opt={{ security_opt }} \
       {% endfor %}
       {% for device in immich_server_container_devices %}
       --device={{ device.src }}:{{ device.dst }}{{ (':' + device.options) if device.options else '' }} \
@@ -93,6 +93,7 @@ ExecStart={{ devture_systemd_docker_base_host_command_docker }} start --attach {
 
 ExecStop=-{{ devture_systemd_docker_base_host_command_sh }} -c '{{ devture_systemd_docker_base_host_command_docker }} stop -t {{ devture_systemd_docker_base_container_stop_grace_time_seconds }} {{ immich_server_identifier }} 2>/dev/null || true'
 ExecStop=-{{ devture_systemd_docker_base_host_command_sh }} -c '{{ devture_systemd_docker_base_host_command_docker }} rm {{ immich_server_identifier }} 2>/dev/null || true'
+
 Restart=always
 RestartSec=30
 SyslogIdentifier={{ immich_server_identifier }}
