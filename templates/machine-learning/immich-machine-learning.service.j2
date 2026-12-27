@@ -49,16 +49,16 @@ ExecStartPre={{ devture_systemd_docker_base_host_command_docker }} create \
       -p {{ immich_machine_learning_container_http_host_bind_port }}:{{ immich_machine_learning_http_port }} \
       {% endif %}
       --env-file={{ immich_machine_learning_base_path }}/env \
-      {% if immich_machine_learning_container_tmpfs_tmp_enabled %}
-      --tmpfs=/tmp:rw,noexec,nosuid,size={{ immich_machine_learning_container_tmpfs_tmp_size }} \
-      {% else %}
-      --mount type=bind,src={{ immich_machine_learning_tmp_path }},dst=/tmp \
-      {% endif %}
       --mount type=bind,src={{ immich_machine_learning_cache_path }},dst={{ immich_machine_learning_environment_variable_machine_learning_cache_folder }} \
       --mount type=bind,src={{ immich_machine_learning_dot_cache_path }},dst=/.cache \
       {% for volume in immich_machine_learning_container_additional_volumes %}
       --mount type={{ volume.type | default('bind' if '/' in volume.src else 'volume') }},src={{ volume.src }},dst={{ volume.dst }}{{ (',' + volume.options) if volume.options | default('') else '' }} \
       {% endfor %}
+      {% if immich_machine_learning_container_tmpfs_tmp_enabled %}
+      --tmpfs=/tmp:rw,noexec,nosuid,size={{ immich_machine_learning_container_tmpfs_tmp_size }} \
+      {% else %}
+      --mount type=bind,src={{ immich_machine_learning_tmp_path }},dst=/tmp \
+      {% endif %}
       {% for security_opt in immich_machine_learning_container_security_opt %}
       --security-opt={{ security_opt }} \
       {% endfor %}
