@@ -118,6 +118,39 @@
             fail_msg: "Immich login did not return an access token"
             success_msg: "Immich login succeeded"
 
+        # Immich v4 writes temporary libvips files under /tmp while the container
+        # root filesystem stays read-only.
+        - name: Inspect the Immich server root filesystem and /tmp tmpfs mount
+          ansible.builtin.command:
+            argv:
+              - docker
+              - inspect
+              - --format
+              - '{% raw %}{{.HostConfig.ReadonlyRootfs}}|{{index .HostConfig.Tmpfs "/tmp"}}{% endraw %}'
+              - immich-server
+          register: immich_server_fs_inspect
+          changed_when: false
+
+        - name: Assert Immich server runs read-only with a tmpfs /tmp mount
+          ansible.builtin.assert:
+            that:
+              - immich_server_fs_inspect.stdout.split('|')[0] == 'true'
+              - immich_server_fs_inspect.stdout.split('|')[1] is match('^rw,noexec,nosuid(,size=.+)?$')
+            fail_msg: "Unexpected rootfs/tmpfs config for immich-server: {{ immich_server_fs_inspect.stdout }}"
+            success_msg: "Immich server runs read-only with tmpfs /tmp ({{ immich_server_fs_inspect.stdout.split('|')[1] }})"
+
+        - name: Verify the container user can write to /tmp
+          ansible.builtin.command:
+            argv:
+              - docker
+              - exec
+              - immich-server
+              - sh
+              - -c
+              - 'f=$(mktemp /tmp/immich-verify.XXXXXX) && rm -f "$f"'
+            expand_argument_vars: false
+          changed_when: false
+
         - name: Verify nothing was quietly restarting while all of that was being checked
           when: "immich_restarts_check_enabled | bool"
           block:

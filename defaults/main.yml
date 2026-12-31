@@ -105,6 +105,9 @@ immich_server_data_path: "{{ immich_server_base_path }}/data"
 # Upstream recommends keeping it on fast storage, such as an SSD.
 immich_server_cache_path: "{{ immich_server_base_path }}/cache"
 
+# See `immich_server_container_tmpfs_tmp_enabled`
+immich_server_tmp_path: "{{ immich_server_base_path }}/tmp"
+
 immich_server_version: "{{ immich_version }}"
 
 # The scheme used for serving Immich.
@@ -181,6 +184,11 @@ immich_server_container_cap_add_capabilities_custom: []
 
 # Controls whether the server container runs with a read-only filesystem (`--read-only`).
 immich_server_container_read_only_enabled: true
+
+# Controls whether /tmp should be a tmpfs.
+# If not enabled, /tmp will be persisted to disk (see `immich_server_tmp_path`).
+immich_server_container_tmpfs_tmp_enabled: true
+immich_server_container_tmpfs_tmp_size: "{{ (ansible_facts['memtotal_mb'] / 2) | round | int }}m"
 
 # A list of additional "links" to attach to the container.
 # Contains definition objects like this: `"other-container-name:alias-inside-the-container"`.
